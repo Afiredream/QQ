@@ -1,0 +1,36 @@
+#!/bin/env ksh
+
+目录="$(dirname "$0")"
+
+cd "${目录}"
+rm --recursive --force 临时 软件 数据
+mkdir --parents 临时 资源 数据
+
+信息链接="https://qq-web.cdn-go.cn/im.qq.com_new/latest/rainbow/pcConfig.json"
+版本信息="$(curl --silent "${信息链接}")"
+软件链接="$(jq --raw-output '.Linux.x64DownloadUrl.deb' <<<"${版本信息}")"
+签名链接="https://im.qq.com/http2rpc/gotrpc/noauth/trpc.qqntv2.urlsign.UrlSign/GetSign"
+
+请求对象=$(jq --null-input --arg url "${软件链接}" '{url: $url}')
+签名参数=(
+    --silent
+    --request POST
+    --header "Content-Type: application/json"
+    --header 'x-oidb: {"uint32_command":"0x9b8e","uint32_service_type":1}'
+    --data "${请求对象}"
+)
+
+签名信息="$(curl "${签名参数[@]}" "${签名链接}")"
+软件链接="$(jq --raw-output '.data.url' <<<"${签名信息}")"
+
+cd "${目录}/资源"
+[[ -f QQ.deb ]] || wget "${软件链接}" --output-document=QQ.deb
+
+cd "${目录}/临时"
+ar -x -v "${目录}/资源/QQ.deb" --output .
+tar --extract --verbose --file=data.tar.xz
+
+cd "${目录}"
+mv 临时/opt/QQ 软件
+7z a -t7z -mx=9 -m0=lzma2 -ms=on 资源/QQ.Linux.amd64.7z 软件 数据 运行
+rm --recursive --force 软件 数据 临时

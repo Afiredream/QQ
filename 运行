@@ -1,0 +1,4 @@
+#!/bin/env dash
+ROOT="$(dirname "$0")"
+export XDG_CONFIG_HOME="$ROOT/数据"
+exec "$ROOT/软件/qq" "$@"
