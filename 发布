@@ -1,11 +1,21 @@
 #!/bin/env ksh
 
-仓库名称="QQ"
-
 cd "$(dirname "$0")"
-创建本地仓库
-提交本地分支 "更新：脚本自动更新"
-创建远程仓库 "${仓库名称}"
-推送远程仓库 "${仓库名称}"
-配置仓库链接 "${仓库名称}"
-发布软件版本 "${仓库名称}"  资源/*.7z
+
+
+
+
+git init --quiet
+git add --all
+git commit --quiet --message "更新：脚本自动更新"
+
+gh repo create --public "${仓库名称}"
+传输链接="$(gh repo view QQ --json sshUrl --jq .sshUrl)"
+仓库名称="$(gh repo view QQ --json nameWithOwner --jq .nameWithOwner)"
+
+git remote add origin "${传输链接}"
+git remote set-url origin "${传输链接}"
+git push --quiet --all origin
+
+gh release delete release --repo "${仓库名称}" --cleanup-tag --yes
+gh release create release --repo "${仓库名称}" --title 发布版本 --notes 发布版本 资源/QQ.7z

@@ -1,72 +1,29 @@
 #!/bin/env ksh
 
-索引链接() {
-    软件链接="$1"
-    请求对象=$(jq --null-input --arg url "${软件链接}" '{url: $url}')
-    签名参数=(
-        --silent
-        --request POST
-        --header "Content-Type: application/json"
-        --header 'x-oidb: {"uint32_command":"0x9b8e","uint32_service_type":1}'
-        --data "${请求对象}"
-    )
-    签名信息="$(curl "${签名参数[@]}" "${签名链接}")"
-    软件链接="$(jq --raw-output '.data.url' <<<"${签名信息}")"
-    echo "${软件链接}"
-}
+cd "$(dirname "$0")"
+[[ -f 资源/QQ.7z ]] && exit
+rm --recursive --force 临时 数据 软件
+mkdir --parents 临时 数据 软件 资源
 
-目录="$(dirname "$0")"
 信息链接="https://qq-web.cdn-go.cn/im.qq.com_new/latest/rainbow/pcConfig.json"
 签名链接="https://im.qq.com/http2rpc/gotrpc/noauth/trpc.qqntv2.urlsign.UrlSign/GetSign"
 版本信息="$(curl --silent "${信息链接}")"
+软件链接="$(jq --raw-output '.Linux.x64DownloadUrl.deb' <<<"${版本信息}")"
+请求对象=$(jq --null-input --arg url "${软件链接}" '{url: $url}')
+签名参数=(
+    --silent
+    --request POST
+    --data "${请求对象}"
+    --header "Content-Type: application/json"
+    --header 'x-oidb: {"uint32_command":"0x9b8e","uint32_service_type":1}'
+)
+签名信息="$(curl "${签名参数[@]}" "${签名链接}")"
+软件链接="$(jq --raw-output '.data.url' <<<"${签名信息}")"
 
-cd "${目录}"
-mkdir --parents 资源
-
-cd "${目录}/资源"
-下载文件() {
-    索引规则="$1"
-    文件名称="$2"
-    软件链接="$(jq --raw-output "${索引规则}" <<<"${版本信息}")"
-    软件链接="$(索引链接 "${软件链接}")"
-    [[ -f "${文件名称}" ]] || wget "${软件链接}" --output-document="${文件名称}"
-}
-下载文件 .Linux.x64DownloadUrl.deb QQ.Linux.amd64.deb
-下载文件 .Linux.armDownloadUrl.deb QQ.Linux.arm64.deb
-下载文件 .Linux.loongarchDownloadUrl QQ.Linux.loong64.deb
-下载文件 .Windows.ntDownloadUrl QQ.Win.intel32.exe
-下载文件 .Windows.ntDownloadX64Url QQ.Win.amd64.exe
-下载文件 .Windows.ntDownloadARMUrl QQ.Win.arm64.exe
-下载文件 .macOS.downloadUrl QQ.Mac.intel.dmg
-
-cd "${目录}"
-打包软件() {
-    文件名称="$1"
-    [[ -f "${文件名称}.7z" ]] && return
-    rm --recursive --force 临时 软件 数据
-    mkdir --parents 临时 数据
-    ar -x -v "${文件名称}.deb" --output 临时
-    tar --extract --verbose --file=临时/data.tar.xz --directory=临时
-    mv 临时/opt/QQ 软件
-    7z a -t7z -mx=9 -m0=lzma2 -ms=on "${文件名称}.7z" 软件 数据 运行
-    rm --recursive --force 软件 数据 临时
-}
-打包软件 资源/QQ.Linux.amd64
-打包软件 资源/QQ.Linux.arm64
-打包软件 资源/QQ.Linux.loong64
-
-cd "${目录}"
-打包软件() {
-    文件名称="$1"
-    [[ -f "${文件名称}.7z" ]] && return
-    rm --recursive --force 临时 软件 数据
-    mkdir --parents 临时 数据
-    7z x "${文件名称}.exe" -o临时
-    mv 临时/Files 软件
-    7z a -t7z -mx=9 -m0=lzma2 -ms=on "${文件名称}.7z" 软件 数据 运行
-    rm --recursive --force 软件 数据 临时
-}
-打包软件 资源/QQ.Win.intel32
-打包软件 资源/QQ.Win.amd64
-打包软件 资源/QQ.Win.arm64
+[[ -f 资源/QQ.deb ]] || wget "${软件链接}" --output-document=资源/QQ.deb
+ar -x -v 资源/QQ.deb --output 临时
+tar --extract --verbose --file=临时/data.tar.xz --directory=临时
+mv 临时/opt/QQ/* 软件
+7z a -t7z -mx=9 -m0=lzma2 -ms=on 资源/QQ.7z 软件 数据 运行
+rm --recursive --force 软件 数据 临时
 
