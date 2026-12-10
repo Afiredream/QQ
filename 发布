@@ -18,4 +18,4 @@ git remote set-url origin "${传输链接}"
 git push --quiet --all origin
 
 gh release delete release --repo "${仓库名称}" --cleanup-tag --yes
-gh release create release --repo "${仓库名称}" --title 发布版本 --notes 发布版本 资源/QQ.7z
+gh release create Release --repo "${仓库名称}" --title 发布版本 --notes 发布版本 资源/QQ.7z
