@@ -2,9 +2,6 @@
 
 cd "$(dirname "$0")"
 
-
-
-
 git init --quiet
 git add --all
 git commit --quiet --message "更新：脚本自动更新"
@@ -13,9 +10,9 @@ gh repo create --public QQ
 传输链接="$(gh repo view QQ --json sshUrl --jq .sshUrl)"
 仓库名称="$(gh repo view QQ --json nameWithOwner --jq .nameWithOwner)"
 
-git remote add origin "${传输链接}"
-git remote set-url origin "${传输链接}"
-git push --quiet --all origin
+git remote add 远程 "${传输链接}"
+git remote set-url 远程 "${传输链接}"
+git push --quiet --all 远程
 
-gh release delete release --repo "${仓库名称}" --cleanup-tag --yes
+gh release delete Release --repo "${仓库名称}" --cleanup-tag --yes
 gh release create Release --repo "${仓库名称}" --title 发布版本 --notes 发布版本 资源/QQ.7z
