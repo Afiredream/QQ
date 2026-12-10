@@ -9,7 +9,7 @@ git init --quiet
 git add --all
 git commit --quiet --message "更新：脚本自动更新"
 
-gh repo create --public "${仓库名称}"
+gh repo create --public QQ
 传输链接="$(gh repo view QQ --json sshUrl --jq .sshUrl)"
 仓库名称="$(gh repo view QQ --json nameWithOwner --jq .nameWithOwner)"
 
